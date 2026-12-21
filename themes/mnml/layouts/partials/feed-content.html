@@ -1,0 +1,3 @@
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $content := replaceRE `(\b(?:href|src|poster)=["'])/([^/"'])` (printf "${1}%s/${2}" $base) .Content -}}
+{{- return (replaceRE `(\b(?:href|src|poster)=["'])/(["'])` (printf "${1}%s/${2}" $base) $content) -}}

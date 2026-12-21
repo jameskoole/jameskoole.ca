@@ -1,0 +1,26 @@
+{{- $page := . }}
+<header class="header">
+    <nav class="site-nav" aria-label="{{ i18n "Main navigation" }}">
+        {{- if .Site.Params.hide_avatar }}
+        <h1 class="site-title"><a href="/">{{ .Site.Title }}</a></h1>
+        {{- else }}
+        {{- $avatar := .Site.Params.custom_avatar }}
+        <h1 class="site-title"><a href="/"><img id="avatar" class="u-photo" src="{{ or $avatar .Site.Params.author.avatar | relURL }}" alt="" width="36" height="36" />{{ .Site.Title }}</a></h1>
+        {{- end }}
+        <ul id="nav-menu" class="nav-menu">
+        {{- range .Site.Menus.main }}
+            {{- $current := or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+            {{- if .Page.Params.redirect_url }}
+            <li class="nav-item"><a href="{{ .Page.Params.redirect_url }}">{{ .Name | safeHTML }}</a></li>
+            {{- else }}
+            <li class="nav-item"><a href="{{ .URL | safeURL }}"{{ if $current }} aria-current="page"{{ end }}>{{ .Name | safeHTML }}</a></li>
+            {{- end }}
+        {{- end }}
+        </ul>
+        <button type="button" class="hamburger" aria-label="{{ i18n "Menu" }}" aria-expanded="false" aria-controls="nav-menu">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+            <span class="bar" aria-hidden="true"></span>
+        </button>
+    </nav>
+</header>
