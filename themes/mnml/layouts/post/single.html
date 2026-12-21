@@ -1,0 +1,61 @@
+{{- define "main" }}
+<main>
+    <article class="h-entry {{ range $index, $category := .Params.categories }}{{ if gt $index 0 }} {{ end }}{{ $category | lower | urlize }}{{ end }}">
+        {{- if .Title }}
+        <h1 class="post-title">{{ .Title | safeHTML }}</h1>
+        <p class="post-date">
+            <time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">
+                {{- if .Site.Params.use_short_date }}{{ .Date | time.Format ":date_short" }}{{- else }}{{ .Date | time.Format ":date_full" }}{{- end }}{{- if .Site.Params.show_read_time }}&nbsp;<span class="sep">&bull;</span>&nbsp;{{ .ReadingTime }}&nbsp;{{ T "min read" }}{{- end }}
+            </time>
+        </p>
+        {{- else }}
+        <p class="post-date btm-margin">
+            <time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">
+                {{- if .Site.Params.use_short_date }}{{ .Date | time.Format ":date_short" }}{{- else }}{{ .Date | time.Format ":date_full" }}{{- end }}
+            </time>
+        </p>
+        {{- end }}
+        <div class="e-content">
+            {{ .Content }}
+        </div>
+        {{- if .Params.categories }}
+        {{- with .GetTerms "categories" }}
+        <p class="categories">
+            {{- range . }}
+            <a href="{{ .RelPermalink }}" class="category">{{ .LinkTitle }}</a>
+            {{- end }}
+        </p>
+        {{- end }}
+        {{- end }}
+        {{- if or (templates.Exists "partials/reply-by-email.html") (templates.Exists "partials/conversation-link.html") (templates.Exists "partials/reply-on-mastodon.html") (templates.Exists "partials/tinylytics.html") }}
+        <ul class="reply-buttons">
+            {{- if and (templates.Exists "partials/tinylytics.html") (.Site.Params.show_kudos) (ne (.Site.Params.site_id | default "") "") }}
+            <li><button id="al" aria-label="Kudo Button" class="tinylytics_kudos" data-path="{{ .Page.RelPermalink }}"></button></li>
+            {{- end }}
+            {{- if templates.Exists "partials/conversation-link.html" }}
+            <li>{{ partial "conversation-link.html" . }}</li>
+            {{- end }}
+            {{- if templates.Exists "partials/reply-on-mastodon.html" }}
+            <li>{{ partial "reply-on-mastodon.html" . }}</li>
+            {{- end }}
+            {{- if templates.Exists "partials/reply-by-email.html" }}
+            <li>{{ partial "reply-by-email.html" . }}</li>
+            {{- end }}
+        </ul>
+        {{- end }}
+    </article>
+    {{- /* Sections are per-year on Micro.blog, so InSection stops at the year
+           boundary. Walk the post list instead so the chain stays unbroken. */}}
+    {{- $posts := partialCached "post-list.html" . }}
+    {{- $older := $posts.Prev . }}
+    {{- $newer := $posts.Next . }}
+    {{- if or $older $newer }}
+    <nav class="main-nav visually-hidden">
+        <ul>
+            <li>{{ with $older }}<a href="{{ .Permalink }}">← {{ T "Older" }}</a>{{ end }}</li>
+            <li>{{ with $newer }}<a href="{{ .Permalink }}">{{ T "Newer" }} →</a>{{ end }}</li>
+        </ul>
+    </nav>
+    {{- end }}
+</main>
+{{- end }}

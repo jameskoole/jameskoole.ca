@@ -1,0 +1,46 @@
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+  <meta name="view-transition" content="same-origin" />
+  <title>{{ block "title" . }}{{ if .IsHome }}{{ .Site.Title }}{{ else if .Title }}{{ trim (.Title | plainify | htmlUnescape) " " }} | {{ .Site.Title }}{{ else }}{{ delimit (split (.Summary | plainify | htmlUnescape) " " | first 5) " " }} … | {{ .Site.Title }}{{ end }}{{ end }}</title>
+  <link rel="preload" href="/fonts/GT-W-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <link rel="preload" href="/fonts/GT-W-Regular-Oblique.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <link rel="preload" href="/fonts/GT-W-Bold.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <link rel="preload" href="/fonts/GT-W-Bold-Oblique.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <meta property="og:title" content="{{ or .Title .Site.Title | truncate 55 | plainify | htmlUnescape }}">
+  <meta name="twitter:title" content="{{ or .Title .Site.Title | plainify | htmlUnescape }}">
+  <meta name="twitter:card" content="summary">
+  {{- if .IsHome }}
+  <meta name="description" content="{{ .Site.Params.description | truncate 160 | plainify }}">
+  <meta property="og:description" content="{{ .Site.Params.description | truncate 65 | plainify }}">
+  <meta name="twitter:description" content="{{ .Site.Params.description | truncate 125 | plainify }}">
+  {{- else }}
+  <meta name="description" content="{{ or .Summary .Content | truncate 160 | plainify }}">
+  <meta property="og:description" content="{{ or .Summary .Content | truncate 65 | plainify }}">
+  <meta name="twitter:description" content="{{ or .Summary .Content | truncate 125 | plainify }}">
+  {{- end }}
+  {{- with or .Params.images .Params.photos }}
+  <meta property="og:image" content="{{ index . 0 | strings.TrimPrefix "/" | absURL }}">
+  {{- end }}
+  {{- $creator := .Site.Params.fediverse_creator }}
+  {{- if $creator }}
+  <meta name="fediverse:creator" content="{{ $creator }}" />
+  {{- end }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="author" href="{{ "humans.txt" | relURL }}" />
+  <link href="{{ "css/fonts.css" | relURL }}" rel="preload stylesheet" as="style">
+  <link href="{{ "css/main.css" | relURL }}" rel="preload stylesheet" as="style">
+  {{- if .Site.Params.masonry_layout }}
+  <link href="{{ "css/photos-masonry.css" | relURL }}" rel="preload stylesheet" as="style">
+  {{- else }}
+  <link href="{{ "css/photos-grid.css" | relURL }}" rel="preload stylesheet" as="style">
+  {{- end }}
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#20232a" media="(prefers-color-scheme: dark)" />
+  {{- if .Site.Params.narrow_header }}
+  <style>.site-nav {max-width:var(--site-width)}</style>
+  {{- end }}
+  {{ partial "site-links.html" . }}
+</head>
