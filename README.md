@@ -69,21 +69,3 @@ Change site-wide custom CSS in `static/custom.css`. Change the vendored theme’
 To update Hugo, install the candidate version locally, build with warnings treated as errors, and preview the important pages and both feeds. Update `HUGO_VERSION` in the workflow once the site checks out. Review build differences on a branch.
 
 To undo a published content change, use `git revert <commit>` and push the resulting commit to `main`. The workflow rebuilds that revision. To inspect an older version locally without altering the current checkout, use `git worktree add --detach ../jameskoole-rollback <commit>`. If the entire hosting migration needs rolling back, use the DNS records saved before cutover to restore traffic to the active Micro.blog site.
-
-## Go-live checklist
-
-- [ ] Approve the local migration and review the latest GitHub `main` for Micro.blog archive commits made since the local clone was last synced. Reconcile any newer published changes before cutover.
-- [ ] Push the migration branch, review its diff, and merge into `main` after approval.
-- [ ] In **Settings → Pages**, choose **GitHub Actions** as the source. Verify domain ownership through GitHub’s account-level Pages settings.
-- [ ] Keep a copy of the current DNS records. Confirm the intended apex records against GitHub’s [custom domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Preserve records used by mail or unrelated services.
-- [ ] Add `jameskoole.ca` in **Settings → Pages → Custom domain**. Set `PAGES_DEPLOY_ENABLED` to `true` in **Settings → Secrets and variables → Actions → Variables** when ready. Run the workflow on `main` with the preview option unchecked and confirm deployment succeeds.
-- [ ] Apply the approved DNS changes for the apex and preserve the intended `www` behavior. Once GitHub finishes provisioning the certificate, enable **Enforce HTTPS**.
-- [ ] Verify the homepage, a dated post, archive, page 2, images, RSS, JSON Feed, redirects, sitemap and the 404 response on the custom domain. Keep Micro.blog available until the new site and HTTPS are stable.
-
-## Migration notes
-
-The Hugo source export supplied 28 posts and seven pages. The rendered export confirmed 35 matching public routes. The 62 uploaded assets in the rendered export, Blog Archive Format and local GitHub clone matched. The seven pages include three project subpages and the RunnerCast redirect. The source contained no draft files or category/tag assignments.
-
-The site continues to provide `/feed.xml`, `/feed.json`, `/archive/index.json`, `/photos/index.json`, the category feeds and the existing empty podcast feeds. Existing post IDs in RSS and JSON Feed are retained, including Micro.blog URLs used as opaque identifiers. The archive feed now advertises its own URL. Photo feeds use the original local image instead of advertising a Micro.blog thumbnail endpoint. The sitemap includes public pages, including project subpages.
-
-The static site replaces Micro.blog hosting, image delivery and theme asset loading. Micro.blog’s publishing APIs and discovery file (`/rsd.xml`), IndieAuth, Micropub, Microsub, hosted Webmentions, conversation and narration scripts, and hosted social functionality require separate services. The export had conversation display disabled and no podcast or newsletter content. Micro.blog’s generated social cards are replaced by the first local post image where available. The existing header avatar serves as the favicon. The original exports and source clone still hold their original files.
